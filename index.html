@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>✨</title>
+
+<style>
+
+body{
+margin:0;
+background:black;
+color:white;
+font-family:Arial;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+flex-direction:column;
+text-align:center;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+z-index:0;
+}
+
+#ui{
+z-index:2;
+}
+
+button{
+padding:14px 30px;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin:10px;
+}
+
+#yes{
+background:#ff4d6d;
+color:white;
+}
+
+#no{
+background:#555;
+color:white;
+position:absolute;
+}
+
+#clickText{
+position:absolute;
+bottom:120px;
+font-size:24px;
+opacity:0;
+transition:1s;
+}
+
+#finalText{
+position:absolute;
+bottom:60px;
+font-size:26px;
+opacity:0;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="space"></canvas>
+<canvas id="heart"></canvas>
+
+<div id="ui">
+<h1 id="title">في عندي شيء حاب أوريك إياه</h1>
+<button id="yes">خلينا نشوف</button>
+<button id="no">لا</button>
+</div>
+
+<div id="clickText">اضغط على القلب</div>
+<div id="finalText">شكراً لأنك في حياتي</div>
+
+<script>
+
+/* النجوم */
+
+const space=document.getElementById("space")
+const ctx=space.getContext("2d")
+
+space.width=window.innerWidth
+space.height=window.innerHeight
+
+let stars=[]
+
+for(let i=0;i<200;i++){
+
+stars.push({
+x:Math.random()*space.width,
+y:Math.random()*space.height,
+size:Math.random()*2,
+speed:Math.random()*0.5
+})
+
+}
+
+function animateStars(){
+
+ctx.clearRect(0,0,space.width,space.height)
+
+ctx.fillStyle="white"
+
+stars.forEach(s=>{
+
+ctx.beginPath()
+ctx.arc(s.x,s.y,s.size,0,Math.PI*2)
+ctx.fill()
+
+s.y+=s.speed
+
+if(s.y>space.height){
+s.y=0
+s.x=Math.random()*space.width
+}
+
+})
+
+requestAnimationFrame(animateStars)
+
+}
+
+animateStars()
+
+
+/* زر لا يهرب */
+
+const no=document.getElementById("no")
+
+no.addEventListener("mouseover",()=>{
+
+no.style.top=Math.random()*80+"%"
+no.style.left=Math.random()*80+"%"
+
+})
+
+
+/* القلب */
+
+const heartCanvas=document.getElementById("heart")
+const hctx=heartCanvas.getContext("2d")
+
+heartCanvas.width=window.innerWidth
+heartCanvas.height=window.innerHeight
+
+function heartShape(t){
+
+let x=16*Math.pow(Math.sin(t),3)
+let y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)
+
+return {x:x,y:-y}
+
+}
+
+let targets=[]
+
+for(let t=0;t<Math.PI*2;t+=0.03){
+
+let p=heartShape(t)
+
+targets.push({
+x:heartCanvas.width/2+p.x*15,
+y:heartCanvas.height/2+p.y*15
+})
+
+}
+
+let particles=[]
+let forming=false
+let heartComplete=false
+
+targets.forEach(p=>{
+
+particles.push({
+x:Math.random()*heartCanvas.width,
+y:Math.random()*heartCanvas.height,
+tx:p.x,
+ty:p.y
+})
+
+})
+
+
+function drawHeart(){
+
+if(!forming)return
+
+hctx.clearRect(0,0,heartCanvas.width,heartCanvas.height)
+
+hctx.fillStyle="#ff4d6d"
+
+particles.forEach(p=>{
+
+p.x+=(p.tx-p.x)*0.05
+p.y+=(p.ty-p.y)*0.05
+
+hctx.beginPath()
+hctx.arc(p.x,p.y,2,0,Math.PI*2)
+hctx.fill()
+
+})
+
+if(!heartComplete){
+
+heartComplete=true
+
+setTimeout(()=>{
+document.getElementById("clickText").style.opacity=1
+},1500)
+
+}
+
+requestAnimationFrame(drawHeart)
+
+}
+
+
+/* زر نعم */
+
+document.getElementById("yes").onclick=()=>{
+
+document.getElementById("ui").style.display="none"
+
+forming=true
+
+drawHeart()
+
+}
+
+
+/* انفجار القلب */
+
+heartCanvas.addEventListener("click",()=>{
+
+if(!heartComplete)return
+
+let explosion=[]
+
+particles.forEach(p=>{
+
+explosion.push({
+x:p.x,
+y:p.y,
+vx:(Math.random()-0.5)*10,
+vy:(Math.random()-0.5)*10
+})
+
+})
+
+function explode(){
+
+hctx.clearRect(0,0,heartCanvas.width,heartCanvas.height)
+
+hctx.fillStyle="white"
+
+explosion.forEach(e=>{
+
+e.x+=e.vx
+e.y+=e.vy
+
+hctx.beginPath()
+hctx.arc(e.x,e.y,2,0,Math.PI*2)
+hctx.fill()
+
+})
+
+requestAnimationFrame(explode)
+
+}
+
+explode()
+
+document.getElementById("clickText").style.opacity=0
+
+setTimeout(()=>{
+document.getElementById("finalText").style.opacity=1
+},2000)
+
+})
+
+</script>
+
+</body>
+</html>
